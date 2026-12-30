@@ -117,23 +117,30 @@ app.use((err, _req, res, _next) => {
 
 async function ensureAdmin() {
   const Admin = require('./models/Admin');
-  const username = (process.env.ADMIN_USERNAME || 'admin').toLowerCase().trim();
-  const password = process.env.ADMIN_PASSWORD;
+  const username = String(process.env.ADMIN_USERNAME || 'admin').toLowerCase().trim();
+  const password = process.env.ADMIN_PASSWORD != null ? String(process.env.ADMIN_PASSWORD) : '';
 
   if (!password || password.length < 8) {
-    console.warn('ADMIN_PASSWORD no definida o muy corta: no se crea admin automático');
+    console.warn('ADMIN_PASSWORD missing or short — admin user not auto-created');
     return;
   }
 
   const existing = await Admin.findOne({ username });
+  const passwordHash = await Admin.hashPassword(password);
+
   if (existing) {
-    console.log(`Admin "${username}" ya existe`);
+    if (String(process.env.FORCE_ADMIN_RESET || '') === '1') {
+      existing.passwordHash = passwordHash;
+      await existing.save();
+      console.log('Admin password reset:', username);
+    } else {
+      console.log('Admin ready:', username);
+    }
     return;
   }
 
-  const passwordHash = await Admin.hashPassword(password);
   await Admin.create({ username, passwordHash });
-  console.log(`Admin "${username}" creado automáticamente`);
+  console.log('Admin created:', username);
 }
 
 async function start() {

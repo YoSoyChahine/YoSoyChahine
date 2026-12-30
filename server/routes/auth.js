@@ -8,34 +8,32 @@ const router = express.Router();
 
 const loginLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  max: 8,
-  message: { error: 'Demasiados intentos. Espera 15 minutos.' },
+  max: 20,
+  message: { error: 'Demasiados intentos. Probá más tarde.' },
   standardHeaders: true,
   legacyHeaders: false,
   skipSuccessfulRequests: true,
 });
 
-function isSafeUsername(u) {
-  return typeof u === 'string' && /^[a-zA-Z0-9._-]{3,32}$/.test(u.trim());
-}
-
 router.post('/login', loginLimiter, async (req, res) => {
   try {
-    const { username, password } = req.body || {};
+    const username = String((req.body && req.body.username) || '')
+      .toLowerCase()
+      .trim();
+    const password = req.body && req.body.password;
 
     if (!username || !password) {
       return res.status(400).json({ error: 'Usuario y contraseña requeridos' });
     }
-    if (!isSafeUsername(username)) {
+    if (username.length < 2 || username.length > 64) {
       return res.status(400).json({ error: 'Usuario inválido' });
     }
-    if (typeof password !== 'string' || password.length < 8 || password.length > 128) {
+    if (typeof password !== 'string' || password.length < 1 || password.length > 128) {
       return res.status(401).json({ error: 'Credenciales incorrectas' });
     }
 
-    const admin = await Admin.findOne({ username: username.toLowerCase().trim() });
+    const admin = await Admin.findOne({ username });
     if (!admin) {
-      await new Promise((r) => setTimeout(r, 200 + Math.random() * 200));
       return res.status(401).json({ error: 'Credenciales incorrectas' });
     }
 
@@ -44,17 +42,19 @@ router.post('/login', loginLimiter, async (req, res) => {
       return res.status(401).json({ error: 'Credenciales incorrectas' });
     }
 
+    const secret = process.env.JWT_SECRET;
+    if (!secret) {
+      console.error('JWT_SECRET missing');
+      return res.status(500).json({ error: 'Error de configuración' });
+    }
+
     const token = jwt.sign(
-      { id: admin._id.toString(), username: admin.username },
-      process.env.JWT_SECRET,
-      { expiresIn: '6h', algorithm: 'HS256' }
+      { id: String(admin._id), username: admin.username },
+      secret,
+      { expiresIn: '12h' }
     );
 
-    res.json({
-      token,
-      username: admin.username,
-      expiresIn: 6 * 60 * 60,
-    });
+    res.json({ token, username: admin.username });
   } catch (err) {
     console.error('Login error:', err);
     res.status(500).json({ error: 'Error interno' });
@@ -67,15 +67,13 @@ router.get('/me', auth, (req, res) => {
 
 router.post('/change-password', auth, async (req, res) => {
   try {
-    const { currentPassword, newPassword } = req.body || {};
+    const currentPassword = req.body && req.body.currentPassword;
+    const newPassword = req.body && req.body.newPassword;
     if (!currentPassword || !newPassword) {
       return res.status(400).json({ error: 'Faltan campos' });
     }
-    if (typeof newPassword !== 'string' || newPassword.length < 10 || newPassword.length > 128) {
-      return res.status(400).json({ error: 'La nueva contraseña debe tener entre 10 y 128 caracteres' });
-    }
-    if (!/[A-Za-z]/.test(newPassword) || !/[0-9]/.test(newPassword)) {
-      return res.status(400).json({ error: 'La contraseña debe incluir letras y números' });
+    if (typeof newPassword !== 'string' || newPassword.length < 8 || newPassword.length > 128) {
+      return res.status(400).json({ error: 'La nueva contraseña debe tener entre 8 y 128 caracteres' });
     }
 
     const admin = await Admin.findById(req.admin.id);
