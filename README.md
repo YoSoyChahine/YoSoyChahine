@@ -8,8 +8,8 @@ I currently work as a developer at Topstudios, Peek Studios, Insinded Production
 
 Do you have a project or need help with your community? Write to me.
 
-↪ Gmail; imchahinee@proton.me
+› Gmail; imchahinee@proton.me
 
-↪ Discord; imchahine | [https://discord.com/users/1541599778587025414]
+› Discord; https://discord.com/users/1541599778587025414
 
-↪ Twitter; https://x.com/chahinne_
+› Twitter; https://x.com/chahinne_
