@@ -13,3 +13,5 @@ Do you have a project or need help with your community? Write to me.
 › Discord; https://discord.com/users/1541599778587025414
 
 › Twitter; https://x.com/chahinne_
+
+More information about me in; https://yosoychahine.onrender.com/
