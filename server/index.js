@@ -115,6 +115,27 @@ app.use((err, _req, res, _next) => {
   res.status(500).json({ error: 'Error interno' });
 });
 
+async function ensureAdmin() {
+  const Admin = require('./models/Admin');
+  const username = (process.env.ADMIN_USERNAME || 'admin').toLowerCase().trim();
+  const password = process.env.ADMIN_PASSWORD;
+
+  if (!password || password.length < 8) {
+    console.warn('ADMIN_PASSWORD no definida o muy corta: no se crea admin automático');
+    return;
+  }
+
+  const existing = await Admin.findOne({ username });
+  if (existing) {
+    console.log(`Admin "${username}" ya existe`);
+    return;
+  }
+
+  const passwordHash = await Admin.hashPassword(password);
+  await Admin.create({ username, passwordHash });
+  console.log(`Admin "${username}" creado automáticamente`);
+}
+
 async function start() {
   const uri = process.env.MONGODB_URI;
   if (!uri) {
@@ -129,6 +150,8 @@ async function start() {
   mongoose.set('strictQuery', true);
   await mongoose.connect(uri);
   console.log('MongoDB conectado');
+
+  await ensureAdmin();
 
   app.listen(PORT, () => {
     console.log(`Servidor en puerto ${PORT}`);
