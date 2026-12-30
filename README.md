@@ -7,6 +7,9 @@ I am also an event, server and community manager, as well as a moderator, with m
 I currently work as a developer at Topstudios, Peek Studios, Insinded Productions and Meteor Studios, and offer support at Honey Studios.
 
 Do you have a project or need help with your community? Write to me.
+
 ↪ Gmail; imchahinee@proton.me
-↪ Discord; imchahine [https://discord.com/users/1541599778587025414]
+
+↪ Discord; imchahine | [https://discord.com/users/1541599778587025414]
+
 ↪ Twitter; https://x.com/chahinne_
