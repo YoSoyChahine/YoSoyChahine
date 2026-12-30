@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin — Portfolio</title>
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('theme');
+        if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/admin.css" />
+</head>
+<body>
+  <div id="login-view" class="login-view">
+    <form id="login-form" class="login-card">
+      <h1>Panel de administración</h1>
+      <p class="login-sub">Portfolio</p>
+      <label>Usuario<input type="text" id="login-user" autocomplete="username" required /></label>
+      <label>Contraseña<input type="password" id="login-pass" autocomplete="current-password" required /></label>
+      <p id="login-error" class="error" hidden></p>
+      <button type="submit" class="btn btn-primary">Entrar</button>
+    </form>
+  </div>
+
+  <div id="dash-view" class="dash" hidden>
+    <aside class="sidebar">
+      <div class="sidebar-brand">Admin</div>
+      <nav>
+        <button class="nav-item active" data-panel="list">Proyectos</button>
+        <button class="nav-item" data-panel="form">Nuevo proyecto</button>
+        <button class="nav-item" data-panel="profile">Perfil</button>
+        <button class="nav-item" data-panel="security">Seguridad</button>
+      </nav>
+      <div class="sidebar-footer">
+        <a href="/" target="_blank">Ver sitio →</a>
+        <button id="logout-btn" class="btn-text">Cerrar sesión</button>
+      </div>
+    </aside>
+
+    <main class="dash-main">
+      <section id="panel-list" class="panel">
+        <header class="panel-header">
+          <h2>Proyectos</h2>
+          <button class="btn btn-primary" id="btn-new">+ Nuevo</button>
+        </header>
+        <div id="projects-table" class="table-wrap"><p class="muted">Cargando…</p></div>
+      </section>
+
+      <section id="panel-form" class="panel" hidden>
+        <header class="panel-header">
+          <h2 id="form-title">Nuevo proyecto</h2>
+          <button class="btn btn-ghost" id="btn-cancel">Cancelar</button>
+        </header>
+        <form id="project-form" class="form">
+          <input type="hidden" id="f-id" />
+          <div class="form-row">
+            <label>Título *<input type="text" id="f-title" required maxlength="120" /></label>
+            <label>Categoría
+              <select id="f-category">
+                <option value="bot">Bot de Discord</option>
+                <option value="web">Web</option>
+                <option value="mod">Mod</option>
+                <option value="plugin">Plugin</option>
+                <option value="community">Comunidad</option>
+                <option value="otro">Otro</option>
+              </select>
+            </label>
+          </div>
+          <label>Descripción *<textarea id="f-description" rows="4" required maxlength="2000"></textarea></label>
+          <div class="form-row">
+            <label>Link principal<input type="url" id="f-link" placeholder="https://..." /></label>
+            <label>GitHub<input type="url" id="f-github" placeholder="https://github.com/..." /></label>
+            <label>Demo<input type="url" id="f-demo" placeholder="https://..." /></label>
+          </div>
+          <label>Imagen de portada (URL)<input type="url" id="f-cover" placeholder="https://..." /></label>
+          <label>Screenshots (una URL por línea)<textarea id="f-screenshots" rows="4" placeholder="https://img1.png"></textarea></label>
+          <label>Tags (separados por coma)<input type="text" id="f-tags" placeholder="discord, bot, python" /></label>
+          <div class="form-row checks">
+            <label class="check"><input type="checkbox" id="f-featured" /> Destacado</label>
+            <label class="check"><input type="checkbox" id="f-published" checked /> Publicado</label>
+            <label>Orden<input type="number" id="f-order" value="0" min="0" /></label>
+          </div>
+          <p id="form-error" class="error" hidden></p>
+          <div class="form-actions"><button type="submit" class="btn btn-primary">Guardar</button></div>
+        </form>
+      </section>
+
+      <section id="panel-profile" class="panel" hidden>
+        <header class="panel-header"><h2>Perfil público</h2></header>
+        <form id="profile-form" class="form">
+          <div class="form-row">
+            <label>Nombre visible<input type="text" id="p-displayName" maxlength="80" /></label>
+            <label>Headline<input type="text" id="p-headline" maxlength="120" /></label>
+          </div>
+          <label>Bio corta<textarea id="p-shortBio" rows="2" maxlength="300"></textarea></label>
+          <label>Bio larga<textarea id="p-longBio" rows="5" maxlength="3000"></textarea></label>
+          <div class="form-row">
+            <label>Ubicación<input type="text" id="p-location" maxlength="100" /></label>
+            <label>Disponibilidad
+              <select id="p-availability">
+                <option value="available">Disponible</option>
+                <option value="open">Abierto a propuestas</option>
+                <option value="busy">Ocupado</option>
+                <option value="not_looking">No buscando</option>
+              </select>
+            </label>
+          </div>
+          <div class="form-row">
+            <label>Años dev<input type="number" id="p-yearsDev" min="0" max="50" /></label>
+            <label>Años comunidad<input type="number" id="p-yearsCommunity" min="0" max="50" /></label>
+            <label>Estudios<input type="number" id="p-studiosCount" min="0" max="100" /></label>
+          </div>
+          <div class="form-row">
+            <label>Email<input type="email" id="p-email" /></label>
+            <label>Twitter / X URL<input type="url" id="p-twitter" /></label>
+            <label>Discord ID<input type="text" id="p-discordId" /></label>
+          </div>
+          <div class="form-row">
+            <label>GitHub URL<input type="url" id="p-github" /></label>
+            <label>Website<input type="url" id="p-website" /></label>
+            <label>Avatar URL<input type="url" id="p-avatar" /></label>
+          </div>
+          <label>Skills (separados por coma)<input type="text" id="p-skills" /></label>
+          <label>Experiencia (JSON: array de {title, meta, description, order})
+            <textarea id="p-experience" rows="8" style="font-family:ui-monospace,monospace;font-size:0.82rem"></textarea>
+          </label>
+          <p id="profile-error" class="error" hidden></p>
+          <p id="profile-ok" class="ok" hidden>Perfil guardado</p>
+          <div class="form-actions"><button type="submit" class="btn btn-primary">Guardar perfil</button></div>
+        </form>
+      </section>
+
+      <section id="panel-security" class="panel" hidden>
+        <header class="panel-header"><h2>Seguridad</h2></header>
+        <form id="password-form" class="form" style="max-width:420px">
+          <label>Contraseña actual<input type="password" id="pw-current" required autocomplete="current-password" /></label>
+          <label>Nueva contraseña (mín. 10, letras y números)<input type="password" id="pw-new" required minlength="10" autocomplete="new-password" /></label>
+          <label>Confirmar nueva<input type="password" id="pw-confirm" required minlength="10" autocomplete="new-password" /></label>
+          <p id="pw-error" class="error" hidden></p>
+          <p id="pw-ok" class="ok" hidden>Contraseña actualizada</p>
+          <div class="form-actions"><button type="submit" class="btn btn-primary">Cambiar contraseña</button></div>
+        </form>
+      </section>
+    </main>
+  </div>
+
+  <script src="/js/admin.js"></script>
+</body>
+</html>
